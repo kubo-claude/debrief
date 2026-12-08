@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#0f172a"/>
+  <!-- note lines -->
+  <rect x="120" y="150" width="200" height="26" rx="13" fill="#e2e8f0"/>
+  <rect x="120" y="216" width="272" height="26" rx="13" fill="#e2e8f0" opacity=".75"/>
+  <rect x="120" y="282" width="150" height="26" rx="13" fill="#e2e8f0" opacity=".5"/>
+  <!-- racing line with apex -->
+  <path d="M110 400 C 210 400, 250 340, 330 340 S 410 300, 410 250" fill="none" stroke="#f97316" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="330" cy="340" r="20" fill="#fde68a"/>
+</svg>
