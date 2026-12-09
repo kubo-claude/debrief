@@ -163,7 +163,7 @@ async function createRun(fromPrev) {
 function seg(field, options, value, { cls = '', label = '' } = {}) {
   return `<div class="seg ${cls}" role="group" ${label ? `aria-label="${esc(label)}"` : ''}>${options.map((o) => {
     const [v, t] = Array.isArray(o) ? o : [o, o];
-    return `<button type="button" class="seg-btn" data-field="${field}" data-value="${esc(v)}" aria-pressed="${String(v) === String(value ?? '')}">${esc(t)}</button>`;
+    return `<button type="button" class="seg-btn" data-field="${esc(field)}" data-value="${esc(v)}" aria-pressed="${String(v) === String(value ?? '')}">${esc(t)}</button>`;
   }).join('')}</div>`;
 }
 
@@ -290,13 +290,13 @@ function cornersHtml(d) {
     const v = d.corners?.[c.n] || {};
     const summary = [v.balance ? `${v.balance}${v.phase ? ` (${v.phase.toLowerCase()})` : ''}` : '', v.lostTime ? 'Lost time' : '', v.note ? '✎' : '']
       .filter(Boolean).join(' · ');
-    return `<details class="corner ${cornerHasData(v) ? 'has-data' : ''} ${v.lostTime ? 'lost' : ''}" data-corner="${c.n}">
+    return `<details class="corner ${cornerHasData(v) ? 'has-data' : ''} ${v.lostTime ? 'lost' : ''}" data-corner="${esc(c.n)}">
       <summary><span class="corner-name">${esc(cornerLabel(c))}</span><span class="corner-sum">${esc(summary)}</span></summary>
       <div class="corner-body">
-        ${field('Balance', seg(`corners.${c.n}.balance`, BALANCE, v.balance, { cls: 'seg-balance', label: 'Corner balance' }), 'field-wide')}
-        ${field('Phase', seg(`corners.${c.n}.phase`, PHASES, v.phase, { label: 'Corner phase' }), 'field-wide')}
-        <button type="button" class="btn toggle ${v.lostTime ? 'on' : ''}" data-field="corners.${c.n}.lostTime" data-toggle aria-pressed="${!!v.lostTime}">⏱ Lost time here</button>
-        <label class="field field-wide"><span class="label">Note</span><textarea data-field="corners.${c.n}.note" rows="2">${esc(v.note || '')}</textarea></label>
+        ${field('Balance', seg(`corners.${esc(c.n)}.balance`, BALANCE, v.balance, { cls: 'seg-balance', label: 'Corner balance' }), 'field-wide')}
+        ${field('Phase', seg(`corners.${esc(c.n)}.phase`, PHASES, v.phase, { label: 'Corner phase' }), 'field-wide')}
+        <button type="button" class="btn toggle ${v.lostTime ? 'on' : ''}" data-field="corners.${esc(c.n)}.lostTime" data-toggle aria-pressed="${!!v.lostTime}">⏱ Lost time here</button>
+        <label class="field field-wide"><span class="label">Note</span><textarea data-field="corners.${esc(c.n)}.note" rows="2">${esc(v.note || '')}</textarea></label>
       </div>
     </details>`;
   }).join('')}</div>`;
@@ -304,6 +304,7 @@ function cornersHtml(d) {
 
 function setPath(obj, path, value) {
   const keys = path.split('.');
+  if (keys.some((k) => k === '__proto__' || k === 'constructor' || k === 'prototype')) return;
   let o = obj;
   for (const k of keys.slice(0, -1)) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; o = o[k]; }
   const last = keys[keys.length - 1];
@@ -391,7 +392,7 @@ function onEditClick(e) {
     const input = $(`#f-${f}`);
     const min = Number(input.min || 0);
     const cur = parseInt(input.value, 10);
-    const next = Number.isFinite(cur) ? Math.max(min, cur + Number(btn.dataset.step)) : min;
+    const next = Number.isFinite(cur) ? Math.max(min, cur + Number(btn.dataset.step)) : Math.max(min, Number(btn.dataset.step) > 0 ? 1 : 0);
     input.value = next;
     state.current[f] = next;
     if (f === 'run') $('.topbar .title').textContent = `${state.current.session} · Run ${next}`;

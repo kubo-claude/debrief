@@ -223,11 +223,39 @@ export function validateImport(data) {
   }
   if (!Array.isArray(data.debriefs)) throw new Error('Backup has no debriefs list.');
   const debriefs = data.debriefs.filter((d) => isObj(d) && typeof d.id === 'string' && d.id)
-    .map((d) => ({ ...newDebrief({}, new Date(d.createdAt || Date.now())), ...d }));
+    .map((d) => {
+      const created = new Date(d.createdAt);
+      const out = { ...newDebrief({}, Number.isNaN(created.getTime()) ? new Date() : created), ...d };
+      out.corners = cleanCorners(d.corners);
+      out.balance = { entry: '', mid: '', exit: '', ...(isObj(d.balance) ? d.balance : {}) };
+      return out;
+    });
   const tracks = Array.isArray(data.tracks)
-    ? data.tracks.filter((t) => isObj(t) && typeof t.id === 'string' && typeof t.name === 'string' && Array.isArray(t.corners))
+    ? data.tracks.filter((t) => isObj(t) && typeof t.id === 'string' && /^[a-z0-9-]{1,60}$/.test(t.id) && typeof t.name === 'string' && Array.isArray(t.corners))
+      .map((t) => ({
+        ...t,
+        corners: t.corners.filter((c) => isObj(c) && Number.isInteger(c.n) && c.n > 0 && c.n < 100)
+          .map((c) => ({ n: c.n, name: typeof c.name === 'string' ? c.name : '' })),
+      }))
+      .filter((t) => t.corners.length)
     : [];
   return { debriefs, tracks, skipped: data.debriefs.length - debriefs.length };
+}
+
+/** Keeps only corners keyed by a number 1–99 with known fields. */
+export function cleanCorners(corners) {
+  const out = {};
+  if (!isObj(corners)) return out;
+  for (const [k, c] of Object.entries(corners)) {
+    if (!/^\d{1,2}$/.test(k) || !isObj(c)) continue;
+    const v = {};
+    if (typeof c.balance === 'string' && c.balance) v.balance = c.balance;
+    if (typeof c.phase === 'string' && c.phase) v.phase = c.phase;
+    if (c.lostTime === true) v.lostTime = true;
+    if (typeof c.note === 'string' && c.note) v.note = c.note;
+    out[k] = v;
+  }
+  return out;
 }
 
 /** Merge by id: new ones are added, newer updatedAt replaces, older/equal is kept. Never deletes. */
