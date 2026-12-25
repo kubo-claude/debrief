@@ -11,9 +11,7 @@ import {
   runTitle, sameEvent, sameNameRun, sendPill, shortSession, suggestNext,
 } from './model.js';
 
-export const APP_VERSION = '2.0.2';
-// The one-tap sender is not part of the published app: no settings for it, no request leaves the device.
-const SENDER = false;
+export const APP_VERSION = '2.1.0';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -57,7 +55,6 @@ const engineer = () => (state.profile.engineer || '').trim();
 const toEngineer = () => engineer() || 'engineer';
 const theirLink = () => (engineer() ? `${engineer()}'s link` : 'your engineer\'s link');
 const service = () => {
-  if (!SENDER) return null;
   const url = serviceUrl(state.service.url);
   return url && state.service.key ? { url, key: state.service.key } : null;
 };
@@ -139,7 +136,7 @@ function showHome() {
   if (!event) {
     setMain(`<div class="page narrow"><section class="card">
         <h1>No event yet</h1>
-        <p class="mu">${SENDER ? 'Add the event from the link your engineer sent you.' : 'Save the page your engineer sent you to Files and open it here.'} The track, corners and sessions are filled in for you.</p>
+        <p class="mu">${service() ? 'Add the event from the link your engineer sent you.' : 'Save the page your engineer sent you to Files and open it here.'} The track, corners and sessions are filled in for you.</p>
         <a class="btn pri big wide" href="#/new">New event</a>
       </section>${before}</div>`);
     return;
@@ -586,8 +583,8 @@ function showNew() {
   state.draft = emptyDraft();
   setTop(`${back('#/', 'Back')}<b class="title">New event</b>`);
   setMain(`<div class="page new"><div>
-      <label for="link" class="label">${SENDER ? `Paste the link from ${esc(engineer() || 'your engineer')}` : 'Paste from the Debrief shortcut'}</label>
-      <div class="row"><input id="link" class="inp grow" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="${SENDER ? 'https://…' : ''}" enterkeyhint="go"><button class="btn" data-do="paste">Paste</button></div>
+      <label for="link" class="label">${service() ? `Paste the link from ${esc(engineer() || 'your engineer')}` : 'Paste from the Debrief shortcut'}</label>
+      <div class="row"><input id="link" class="inp grow" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="${service() ? 'https://…' : ''}" enterkeyhint="go"><button class="btn" data-do="paste">Paste</button></div>
       <div id="found"></div>
     </div><section class="card map-card" id="new-map" hidden></section></div>`);
   drawDraft();
@@ -623,7 +620,7 @@ function drawDraft() {
       ${needMe ? `<section class="card gap-top2"><b>About you</b><p class="mu sm">Once per device. Used when you are not in the driver list.</p>${profileFields()}</section>` : ''}
       <button class="btn pri big wide gap-top2" data-do="save-event" ${needMe ? 'disabled' : ''}>Save event</button>`;
   }
-  html += `<div class="center gap-top2"><label class="${SENDER ? 'link-btn sm mu' : 'btn wide'}">${SENDER ? 'No link? Open a file instead' : 'Open the page saved from the link'}<input type="file" id="file" accept=".html,.htm,.json,text/html,application/json" class="vh"></label>
+  html += `<div class="center gap-top2"><label class="${service() ? 'link-btn sm mu' : 'btn wide'}">${service() ? 'No link? Open a file instead' : 'Open the page saved from the link'}<input type="file" id="file" accept=".html,.htm,.json,text/html,application/json" class="vh"></label>
     ${d.def ? '' : '<br><button class="link-btn sm mu" data-do="manual">Set up a track by hand</button>'}</div>`;
   $('#found').innerHTML = html;
   const map = $('#new-map');
@@ -733,11 +730,11 @@ function showSettings() {
   setMain(`<div class="page settings">
     <section class="card"><h2>You</h2><p class="mu sm">Used for new events when you are not in the engineer's driver list.</p>${profileFields()}
       <label>Engineer's first name<input class="inp" data-profile="engineer" maxlength="40" value="${esc(p.engineer)}" autocorrect="off" spellcheck="false"></label></section>
-    ${SENDER ? `<section class="card"><h2>Sender</h2><p class="mu sm">Your own service that reads the engineer's link and sends the file to WhatsApp with one tap. Without it everything else still works and you share the file yourself.</p>
+    <section class="card"><h2>Sender</h2><p class="mu sm">Your own service that reads the engineer's link and sends the file to WhatsApp with one tap. Without it everything else still works and you share the file yourself.</p>
       <label>Address<input class="inp" id="s-url" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="https://…" value="${esc(state.service.url)}"></label>
       <label>Key<input class="inp" id="s-key" type="password" autocomplete="off" placeholder="${state.service.key ? 'saved' : ''}"></label>
       <div class="row"><button class="btn" data-do="save-sender">Save and test</button>${state.service.url || state.service.key ? '<button class="btn" data-do="forget-sender">Remove</button>' : ''}</div>
-      <p class="sm" id="s-state" role="status"></p></section>` : ''}
+      <p class="sm" id="s-state" role="status"></p></section>
     <section class="card"><h2>Backup</h2><p class="mu sm">Everything lives only on this device. Last backup: <b data-testid="last-backup">${state.lastBackupAt ? esc(`${dayText(state.lastBackupAt.slice(0, 10))} ${localTime(new Date(state.lastBackupAt))}`) : 'never'}</b>${left ? ` · ${plural(left, 'run')} not backed up` : ''}</p>
       <div class="row wrap">${canShareFiles() ? '<button class="btn" data-do="backup-share">Save backup to Files…</button>' : ''}<button class="btn" data-do="backup-download">Download backup</button>
       <label class="btn">Import backup<input type="file" id="import" accept=".json,application/json" class="vh"></label></div></section>

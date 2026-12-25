@@ -1,5 +1,5 @@
 // Debrief service worker: everything precached, cache-first, works fully offline.
-const VERSION = '2.0.2';
+const VERSION = '2.1.0';
 const CACHE = `debrief-${VERSION}`;
 const ASSETS = [
   './',

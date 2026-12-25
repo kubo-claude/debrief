@@ -227,12 +227,12 @@ test('nic nepřetéká do šířky a tlačítka jsou dost velká', async ({ page
   expect(await page.locator('.corner-nav').evaluate((x) => x.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
 });
 
-test('nastavení nenabízí odesílací službu a appka nevolá nic mimo svoji adresu', async ({ page, context, baseURL }) => {
+test('bez nastavené služby appka nevolá nic mimo svoji adresu', async ({ page, context, baseURL }) => {
   const ven = [];
   context.on('request', (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== new URL(baseURL).origin) ven.push(r.url()); });
   await nastav(page);
-  await expect(page.locator('#s-url')).toHaveCount(0);
-  await expect(page.locator('#main')).not.toContainText('Sender');
+  await expect(page.locator('#s-url')).toHaveValue('');
+  await expect(page.locator('#main')).toContainText('Sender');
   await vloz(page, ODKAZ);
   await expect(page.locator('#found')).toContainText('Not loaded');
   expect(ven).toEqual([]);
