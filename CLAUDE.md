@@ -6,8 +6,8 @@ Offline PWA (iPad) pro debrief po jízdě. Čisté HTML + CSS + ES moduly, bez b
 - `npm start` → http://localhost:4173/debrief/ (napodobí cestu GitHub Pages)
 
 ## Testy
-- `npm test` – logika (`js/logic.js`) a úložiště (`js/db.js` přes fake-indexeddb), `node --test`
-- `npm run test:e2e` – Playwright, kanál `msedge`, viewport iPadu na výšku i na šířku. Po testu zkontroluj, že nezůstal headless `msedge`.
+- `npm test` – formát souboru, trať, převod starých záznamů a úložiště (přes fake-indexeddb), `node --test`
+- `npm run test:e2e` – Playwright, kanál `msedge`, rozměr iPadu a iPhonu, `DEBRIEF_WEB=<adresa>` = proti webu. Po testu zkontroluj, že nezůstal headless `msedge`.
 
 ## Nasazení
 - GitHub Pages z větve `main`, kořen repa. Push = nasazení (pár minut).
@@ -16,5 +16,5 @@ Offline PWA (iPad) pro debrief po jízdě. Čisté HTML + CSS + ES moduly, bez b
 - Ověření: `curl -I` na index, `manifest.webmanifest`, `sw.js`, `icons/*.png`.
 
 ## Data
-- IndexedDB `debrief` (stores `debriefs`, `tracks`, `meta`). Záloha = JSON (`app: "debrief"`, `schemaVersion`). Import jen přidává / přepíše novějším (`updatedAt`), nikdy nemaže.
+- IndexedDB `debrief` (verze 2: `events`, `runs`, `meta`; staré `debriefs` a `tracks` z verze 1 se nikdy nemění). Záloha = JSON (`app: "debrief"`, `schemaVersion`). Import jen přidává / přepíše novějším (`updatedAt`), nikdy nemaže.
 - Tratě: `js/tracks.js`; `verify: true` = číslování zatáček se mezi zdroji liší.

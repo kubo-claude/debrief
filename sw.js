@@ -1,13 +1,19 @@
 // Debrief service worker: everything precached, cache-first, works fully offline.
-const VERSION = '1.0.0';
+const VERSION = '2.0.2';
 const CACHE = `debrief-${VERSION}`;
 const ASSETS = [
   './',
   'index.html',
   'css/app.css',
   'js/app.js',
-  'js/logic.js',
+  'js/backup.js',
   'js/db.js',
+  'js/format.js',
+  'js/map.js',
+  'js/model.js',
+  'js/old.js',
+  'js/send.js',
+  'js/trackdef.js',
   'js/tracks.js',
   'manifest.webmanifest',
   'icons/icon.svg',
