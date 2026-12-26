@@ -11,7 +11,7 @@ import {
   runTitle, sameEvent, sameNameRun, sendPill, shortSession, suggestNext,
 } from './model.js';
 
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.1.1';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];

@@ -237,3 +237,35 @@ test('bez nastavené služby appka nevolá nic mimo svoji adresu', async ({ page
   await expect(page.locator('#found')).toContainText('Not loaded');
   expect(ven).toEqual([]);
 });
+
+test('pravidla stránky pustí odesílač na adrese .ts.net s portem, cizí adresu ne', async ({ page, context }) => {
+  // proti nezměněnému index.html: odpověď vymyslí test, o propuštění ale rozhoduje prohlížeč
+  const dosly = [];
+  await context.route(/^https?:\/\/(sender|cizi)\./, (route) => {
+    dosly.push(new URL(route.request().url()).origin);
+    return route.fulfill({ json: { link: true, send: true }, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+  });
+  await page.goto('./#/settings');
+  await page.locator('#s-url').fill('https://sender.example.ts.net:10007');
+  await page.locator('#s-key').fill('zkusebni');
+  await page.getByRole('button', { name: 'Save and test' }).click();
+  await expect(page.locator('#s-state')).toHaveText('Works. Link reading on, sending on.');
+  expect(new Set(dosly)).toEqual(new Set(['https://sender.example.ts.net:10007']));
+
+  const zkus = (url) => page.evaluate(async (u) => {
+    const blokovano = [];
+    const zapis = (e) => blokovano.push(e.effectiveDirective);
+    document.addEventListener('securitypolicyviolation', zapis);
+    const ok = await fetch(u).then(() => true, () => false);
+    await new Promise((r) => { setTimeout(r, 50); });
+    document.removeEventListener('securitypolicyviolation', zapis);
+    return { ok, blokovano };
+  }, url);
+  for (const url of ['https://sender.example.ts.net/', 'https://sender.example.ts.net:10007/']) expect(await zkus(url), url).toEqual({ ok: true, blokovano: [] });
+  dosly.length = 0;
+  for (const url of ['https://cizi.example/', 'https://cizi.example:10007/', 'https://cizi.ts.net.example:10007/', 'http://sender.example.ts.net:10007/']) {
+    expect(await zkus(url), url).toEqual({ ok: false, blokovano: ['connect-src'] });
+  }
+  expect(dosly).toEqual([]);
+  page.chyby = page.chyby.filter((x) => !/Content Security Policy|connect-src/.test(x)); // čekané odmítnutí cizích adres
+});
